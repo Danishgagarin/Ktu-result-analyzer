@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KTU Result Analyzer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .card {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 0.95em;
+        }
+
+        input[type="text"],
+        input[type="file"],
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus,
+        input[type="file"]:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 120px;
+            font-family: 'Courier New', monospace;
+        }
+
+        .file-input-wrapper {
+            position: relative;
+            border: 3px dashed #667eea;
+            border-radius: 8px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .file-input-wrapper:hover {
+            background-color: #f8f9ff;
+        }
+
+        .file-input-wrapper input[type="file"] {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .file-icon {
+            font-size: 3em;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .file-text {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .info-box {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 15px;
+        }
+
+        .info-box p {
+            color: #1565c0;
+            margin: 5px 0;
+            font-size: 0.9em;
+        }
+
+        .success-message {
+            background: #4caf50;
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .error-message {
+            background: #f44336;
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+            display: none;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 KTU Result Analyzer</h1>
+            <p>Upload PDF → Get Branch-wise Excel Analysis</p>
+        </div>
+
+        <div class="card">
+            <form id="uploadForm" enctype="multipart/form-data">
+                <div class="form-group">
+                    <label>📄 Upload KTU Result PDF</label>
+                    <div class="file-input-wrapper">
+                        <div class="file-icon">📁</div>
+                        <div class="file-text" id="fileText">Click to select PDF file</div>
+                        <input type="file" name="pdf_file" id="pdfFile" accept=".pdf" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>📅 Admission Year (e.g., 22 for 2022)</label>
+                    <input type="text" name="admission_year" id="admissionYear" value="22" required 
+                           placeholder="Enter 22 for EKC22XX, LEKC22XX students">
+                </div>
+
+                <div class="form-group">
+                    <label>👨‍🏫 Faculty Mapping (Optional)</label>
+                    <textarea name="faculty_mapping" id="facultyMapping" 
+                              placeholder="CST302=Dr. John Smith&#10;CST304=Prof. Sarah Johnson&#10;HUT300=Dr. Michael Brown"></textarea>
+                    <div class="info-box">
+                        <p><strong>Format:</strong> SUBJECT_CODE=Faculty Name</p>
+                        <p>One mapping per line</p>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn" id="submitBtn">
+                    Generate Excel Report
+                </button>
+            </form>
+
+            <div class="spinner" id="spinner"></div>
+            <div class="success-message" id="successMessage">
+                ✅ Analysis complete! Your file is downloading...
+            </div>
+            <div class="error-message" id="errorMessage"></div>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-bottom: 15px; color: #333;">📋 What You'll Get:</h3>
+            <ul style="color: #666; line-height: 1.8; padding-left: 20px;">
+                <li><strong>Branch Summary:</strong> Pass/Fail stats for each branch</li>
+                <li><strong>All Students:</strong> Complete student list sorted by branch</li>
+                <li><strong>Class Toppers:</strong> Top 10 performers</li>
+                <li><strong>Subject Analysis:</strong> Overall + Branch-wise</li>
+                <li><strong>Faculty Statistics:</strong> Performance by faculty</li>
+                <li><strong>Individual Branch Sheets:</strong> Separate sheets for CSE, ECE, ME, CE, etc.</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('uploadForm');
+        const fileInput = document.getElementById('pdfFile');
+        const fileText = document.getElementById('fileText');
+        const spinner = document.getElementById('spinner');
+        const successMessage = document.getElementById('successMessage');
+        const errorMessage = document.getElementById('errorMessage');
+        const submitBtn = document.getElementById('submitBtn');
+
+        fileInput.addEventListener('change', function(e) {
+            if (e.target.files.length > 0) {
+                fileText.textContent = e.target.files[0].name;
+            }
+        });
+
+        form.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            submitBtn.disabled = true;
+            spinner.style.display = 'block';
+            successMessage.style.display = 'none';
+            errorMessage.style.display = 'none';
+
+            const formData = new FormData(form);
+
+            try {
+                const response = await fetch('/analyze', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (response.ok) {
+                    const blob = await response.blob();
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = 'KTU_Result_Analysis.xlsx';
+                    document.body.appendChild(a);
+                    a.click();
+                    window.URL.revokeObjectURL(url);
+                    document.body.removeChild(a);
+
+                    successMessage.style.display = 'block';
+                } else {
+                    const error = await response.text();
+                    errorMessage.textContent = '❌ Error: ' + error;
+                    errorMessage.style.display = 'block';
+                }
+            } catch (error) {
+                errorMessage.textContent = '❌ Network error. Please try again.';
+                errorMessage.style.display = 'block';
+            } finally {
+                spinner.style.display = 'none';
+                submitBtn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>
